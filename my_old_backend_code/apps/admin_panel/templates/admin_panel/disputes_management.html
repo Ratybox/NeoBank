@@ -1,0 +1,280 @@
+{% extends 'admin_panel/base.html' %}
+
+{% block title %}Disputes Management - Rabet Admin{% endblock %}
+
+{% block breadcrumb %}
+<li class="breadcrumb-item"><a href="{% url 'admin_panel:dashboard' %}">Dashboard</a></li>
+<li class="breadcrumb-item active">Disputes Management</li>
+{% endblock %}
+
+{% block page_title %}Disputes Management{% endblock %}
+
+{% block content %}
+<!-- Statistics Cards -->
+<div class="row g-4 mb-4">
+    <div class="col-xl-3 col-md-6">
+        <div class="card stat-card">
+            <div class="card-body">
+                <div class="d-flex justify-content-between align-items-center">
+                    <div>
+                        <h2 class="text-primary">{{ total_disputes }}</h2>
+                        <p class="card-title text-muted mb-0">Total Disputes</p>
+                    </div>
+                    <i class="fas fa-gavel text-primary"></i>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-xl-3 col-md-6">
+        <div class="card stat-card warning">
+            <div class="card-body">
+                <div class="d-flex justify-content-between align-items-center">
+                    <div>
+                        <h2 class="text-warning">{{ open_disputes }}</h2>
+                        <p class="card-title text-muted mb-0">Open Disputes</p>
+                    </div>
+                    <i class="fas fa-exclamation-triangle text-warning"></i>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-xl-3 col-md-6">
+        <div class="card stat-card success">
+            <div class="card-body">
+                <div class="d-flex justify-content-between align-items-center">
+                    <div>
+                        <h2 class="text-success">{{ resolved_disputes }}</h2>
+                        <p class="card-title text-muted mb-0">Resolved Disputes</p>
+                    </div>
+                    <i class="fas fa-check-circle text-success"></i>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-xl-3 col-md-6">
+        <div class="card stat-card">
+            <div class="card-body">
+                <div class="d-flex justify-content-between align-items-center">
+                    <div>
+                        <small class="text-muted">Refunded: {{ refunded_count }}</small><br>
+                        <small class="text-muted">Released: {{ released_count }}</small>
+                        <p class="card-title text-muted mb-0 mt-1">Resolution Stats</p>
+                    </div>
+                    <i class="fas fa-chart-pie text-info"></i>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Controls -->
+<div class="row mb-4">
+    <div class="col-md-8">
+        <div class="card">
+            <div class="card-body">
+                <form method="GET" class="row g-3">
+                    <div class="col-md-4">
+                        <label class="form-label">Search</label>
+                        <input type="text" name="search" class="form-control search-box" 
+                               placeholder="Order ID, buyer, seller, reason..." 
+                               value="{{ search_query }}">
+                    </div>
+                    <div class="col-md-3">
+                        <label class="form-label">Status</label>
+                        <select name="status" class="form-select filter-select">
+                            <option value="">All Statuses</option>
+                            {% for status_value, status_label in status_choices %}
+                                <option value="{{ status_value }}" 
+                                        {% if status_filter == status_value %}selected{% endif %}>
+                                    {{ status_label }}
+                                </option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                    <div class="col-md-3">
+                        <label class="form-label">&nbsp;</label>
+                        <div class="d-flex gap-2">
+                            <button type="submit" class="btn btn-primary flex-fill">
+                                <i class="fas fa-search me-1"></i> Search
+                            </button>
+                            <a href="{% url 'admin_panel:disputes_management' %}" class="btn btn-outline-secondary">
+                                <i class="fas fa-times"></i>
+                            </a>
+                        </div>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="d-flex gap-2 h-100 align-items-end">
+            <a href="{% url 'admin_panel:dispute_statistics' %}" class="btn btn-info flex-fill">
+                <i class="fas fa-chart-bar me-2"></i>View Statistics
+            </a>
+        </div>
+    </div>
+</div>
+
+<!-- Disputes Table -->
+<div class="card table-card">
+    <div class="card-header">
+        <h5 class="mb-0">
+            <i class="fas fa-gavel me-2"></i>
+            Disputes
+            {% if search_query or status_filter %}
+                <small class="text-muted">(Filtered)</small>
+            {% endif %}
+        </h5>
+    </div>
+    <div class="card-body p-0">
+        {% if disputes %}
+            <div class="table-responsive">
+                <table class="table table-hover mb-0">
+                    <thead>
+                        <tr>
+                            <th>Dispute ID</th>
+                            <th>Order ID</th>
+                            <th>Buyer</th>
+                            <th>Seller</th>
+                            <th>Product</th>
+                            <th>Reason</th>
+                            <th>Status</th>
+                            <th>Created</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for dispute in disputes %}
+                        <tr>
+                            <td>
+                                <code>{{ dispute.id|slice:":8" }}...</code>
+                            </td>
+                            <td>
+                                <code>{{ dispute.order.id|slice:":8" }}...</code>
+                            </td>
+                            <td>
+                                <div class="d-flex align-items-center">
+                                    <div class="avatar-circle small bg-primary text-white me-2">
+                                        {{ dispute.order.buyer.username|slice:":1"|upper }}
+                                    </div>
+                                    <div>
+                                        <div class="fw-semibold">{{ dispute.order.buyer.full_name|default:dispute.order.buyer.username }}</div>
+                                        <small class="text-muted">{{ dispute.order.buyer.email }}</small>
+                                    </div>
+                                </div>
+                            </td>
+                            <td>
+                                <div class="d-flex align-items-center">
+                                    <div class="avatar-circle small bg-success text-white me-2">
+                                        {{ dispute.order.seller.username|slice:":1"|upper }}
+                                    </div>
+                                    <div>
+                                        <div class="fw-semibold">
+                                            {{ dispute.order.seller.business_name|default:dispute.order.seller.full_name|default:dispute.order.seller.username }}
+                                        </div>
+                                        <small class="text-muted">{{ dispute.order.seller.email }}</small>
+                                    </div>
+                                </div>
+                            </td>
+                            <td>
+                                <div>
+                                    <div class="fw-semibold">{{ dispute.order.product.name|truncatechars:30 }}</div>
+                                    <small class="text-muted">{{ dispute.order.price_paid }} SAR</small>
+                                </div>
+                            </td>
+                            <td>
+                                <span class="fw-medium">{{ dispute.dispute_reason|truncatechars:25 }}</span>
+                            </td>
+                            <td>
+                                {% if dispute.status == 'open' %}
+                                    <span class="badge badge-status bg-warning">
+                                        <i class="fas fa-clock me-1"></i>Open
+                                    </span>
+                                {% elif dispute.status == 'resolved' %}
+                                    <span class="badge badge-status bg-success">
+                                        <i class="fas fa-check me-1"></i>Resolved
+                                    </span>
+                                {% endif %}
+                            </td>
+                            <td>
+                                <div>{{ dispute.created_at|date:"M d, Y" }}</div>
+                                <small class="text-muted">{{ dispute.created_at|time:"H:i" }}</small>
+                            </td>
+                            <td>
+                                <div class="btn-group btn-group-sm">
+                                    <a href="{% url 'admin_panel:dispute_detail' dispute.id %}" 
+                                       class="btn btn-outline-primary" title="View Details">
+                                        <i class="fas fa-eye"></i>
+                                    </a>
+                                    {% if dispute.status == 'open' %}
+                                        <a href="{% url 'admin_panel:dispute_detail' dispute.id %}" 
+                                           class="btn btn-outline-success" title="Resolve">
+                                            <i class="fas fa-gavel"></i>
+                                        </a>
+                                    {% endif %}
+                                </div>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+            
+            <!-- Pagination -->
+            {% if disputes.has_other_pages %}
+                <div class="card-footer">
+                    <nav aria-label="Disputes pagination">
+                        <ul class="pagination justify-content-center mb-0">
+                            {% if disputes.has_previous %}
+                                <li class="page-item">
+                                    <a class="page-link" href="?page={{ disputes.previous_page_number }}{% if search_query %}&search={{ search_query }}{% endif %}{% if status_filter %}&status={{ status_filter }}{% endif %}">
+                                        Previous
+                                    </a>
+                                </li>
+                            {% endif %}
+                            
+                            {% for num in disputes.paginator.page_range %}
+                                {% if disputes.number == num %}
+                                    <li class="page-item active">
+                                        <span class="page-link">{{ num }}</span>
+                                    </li>
+                                {% elif num > disputes.number|add:'-3' and num < disputes.number|add:'3' %}
+                                    <li class="page-item">
+                                        <a class="page-link" href="?page={{ num }}{% if search_query %}&search={{ search_query }}{% endif %}{% if status_filter %}&status={{ status_filter }}{% endif %}">
+                                            {{ num }}
+                                        </a>
+                                    </li>
+                                {% endif %}
+                            {% endfor %}
+                            
+                            {% if disputes.has_next %}
+                                <li class="page-item">
+                                    <a class="page-link" href="?page={{ disputes.next_page_number }}{% if search_query %}&search={{ search_query }}{% endif %}{% if status_filter %}&status={{ status_filter }}{% endif %}">
+                                        Next
+                                    </a>
+                                </li>
+                            {% endif %}
+                        </ul>
+                    </nav>
+                </div>
+            {% endif %}
+        {% else %}
+            <div class="text-center py-5">
+                <i class="fas fa-gavel opacity-50" style="font-size: 3rem;"></i>
+                <h4 class="mt-3 text-muted">No disputes found</h4>
+                {% if search_query or status_filter %}
+                    <p class="text-muted">Try adjusting your search criteria</p>
+                    <a href="{% url 'admin_panel:disputes_management' %}" class="btn btn-outline-primary">
+                        <i class="fas fa-times me-2"></i>Clear Filters
+                    </a>
+                {% else %}
+                    <p class="text-muted">No disputes have been created yet</p>
+                {% endif %}
+            </div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

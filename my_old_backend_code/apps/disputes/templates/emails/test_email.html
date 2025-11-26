@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html dir="rtl" lang="ar">
+<head>
+    <meta charset="UTF-8">
+    <title>اختبار البريد الإلكتروني - {{ site_name }}</title>
+    <style>
+        body { font-family: Arial, sans-serif; line-height: 1.6; color: #333; background-color: #f4f4f4; direction: rtl; }
+        .container { max-width: 600px; margin: 0 auto; background: white; border-radius: 8px; box-shadow: 0 2px 10px rgba(0,0,0,0.1); }
+        .header { background: #10b981; color: white; padding: 20px; text-align: center; }
+        .content { padding: 30px; }
+        .success { background: #d1fae5; border: 1px solid #22c55e; border-radius: 6px; padding: 15px; margin: 20px 0; color: #065f46; }
+        .footer { background: #f9fafb; padding: 20px; text-align: center; color: #6b7280; font-size: 14px; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>✅ اختبار إعدادات البريد الإلكتروني</h1>
+            <p>{{ site_name }}</p>
+        </div>
+        <div class="content">
+            <div class="success">
+                <strong>🎉 تهانينا!</strong> إعدادات البريد الإلكتروني تعمل بشكل صحيح.
+            </div>
+            <p>تم إرسال هذا البريد التجريبي بنجاح إلى: <strong>{{ recipient_email }}</strong></p>
+            <p>إعدادات البريد الإلكتروني لـ {{ site_name }} جاهزة وتعمل لإرسال الإشعارات.</p>
+        </div>
+        <div class="footer">
+            <p>بريد إلكتروني تجريبي تلقائي من {{ site_name }}.</p>
+        </div>
+    </div>
+</body>
+</html> 

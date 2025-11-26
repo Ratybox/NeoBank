@@ -1,0 +1,544 @@
+{% extends 'admin_panel/base.html' %}
+
+{% block title %}User Analytics - Rabet Admin{% endblock %}
+
+{% block breadcrumb %}
+<li class="breadcrumb-item"><a href="{% url 'admin_panel:dashboard' %}">Dashboard</a></li>
+<li class="breadcrumb-item active">User Analytics</li>
+{% endblock %}
+
+{% block page_title %}User Analytics{% endblock %}
+
+{% block content %}
+<!-- Date Range Filter -->
+<div class="row mb-4">
+    <div class="col-12">
+        <div class="card">
+            <div class="card-body">
+                <form method="GET" class="d-flex align-items-center gap-3">
+                    <label for="period" class="form-label mb-0 fw-semibold">Time Period:</label>
+                    <select name="period" id="period" class="form-select" style="width: auto;" onchange="this.form.submit()">
+                        {% for period in available_periods %}
+                            <option value="{{ period }}" {% if period == selected_period %}selected{% endif %}>
+                                Last {{ period }} days
+                            </option>
+                        {% endfor %}
+                    </select>
+                    <small class="text-muted">Showing data for the selected period</small>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Key Metrics Cards -->
+<div class="stats-grid mb-4">
+    <!-- Total Users -->
+    <div class="col-xl-3 col-md-6">
+        <div class="card stat-card">
+            <div class="card-body">
+                <div class="d-flex align-items-center">
+                    <div class="flex-grow-1">
+                        <h6 class="card-title text-muted">Total Users</h6>
+                        <h2 class="text-primary">{{ total_users|floatformat:0 }}</h2>
+                        <small class="text-success">
+                            <i class="fas fa-arrow-up me-1"></i>
+                            +{{ new_users }} this period
+                        </small>
+                    </div>
+                    <div class="text-primary">
+                        <i class="fas fa-users fa-2x"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Active Users -->
+    <div class="col-xl-3 col-md-6">
+        <div class="card stat-card success">
+            <div class="card-body">
+                <div class="d-flex align-items-center">
+                    <div class="flex-grow-1">
+                        <h6 class="card-title text-muted">Active Users (30d)</h6>
+                        <h2 class="text-success">{{ active_users|floatformat:0 }}</h2>
+                        <small class="text-muted">
+                            {{ active_users|floatformat:1 }}% of total users
+                        </small>
+                    </div>
+                    <div class="text-success">
+                        <i class="fas fa-user-check fa-2x"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Sellers -->
+    <div class="col-xl-3 col-md-6">
+        <div class="card stat-card warning">
+            <div class="card-body">
+                <div class="d-flex align-items-center">
+                    <div class="flex-grow-1">
+                        <h6 class="card-title text-muted">Total Sellers</h6>
+                        <h2 class="text-warning">{{ total_sellers|floatformat:0 }}</h2>
+                        <small class="text-success">
+                            <i class="fas fa-arrow-up me-1"></i>
+                            +{{ new_sellers }} this period
+                        </small>
+                    </div>
+                    <div class="text-warning">
+                        <i class="fas fa-store fa-2x"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Platform Revenue -->
+    <div class="col-xl-3 col-md-6">
+        <div class="card stat-card">
+            <div class="card-body">
+                <div class="d-flex align-items-center">
+                    <div class="flex-grow-1">
+                        <h6 class="card-title text-muted">Platform Revenue</h6>
+                        <h2 class="text-info">{{ total_platform_revenue|floatformat:0 }}</h2>
+                        <small class="text-muted">SAR Total</small>
+                    </div>
+                    <div class="text-info">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" fill="currentColor" class="text-info" viewBox="0 0 16 16">
+                            <path d="M4 10.781c.148 1.667 1.513 2.85 3.591 3.003V15h1.043v-1.216c2.27-.179 3.678-1.438 3.678-3.3 0-1.59-.947-2.51-2.956-3.028l-.722-.187V3.467c1.122.11 1.879.714 2.07 1.616h1.47c-.166-1.6-1.54-2.748-3.54-2.875V1H7.591v1.233c-1.939.23-3.27 1.472-3.27 3.156 0 1.454.966 2.483 2.661 2.917l.61.162v4.031c-1.149-.17-1.94-.8-2.131-1.718H4zm3.391-3.836c-1.043-.263-1.6-.825-1.6-1.616 0-.944.704-1.641 1.8-1.828v3.495l-.2-.05zm1.591 1.872c1.287.323 1.852.859 1.852 1.769 0 1.097-.826 1.828-2.2 1.939V8.73l.348.086z"/>
+                        </svg>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Charts Row -->
+<div class="row g-4 mb-4">
+    <!-- User Registration Trends -->
+    <div class="col-lg-8">
+        <div class="card chart-card">
+            <div class="card-header">
+                <h5 class="mb-0">
+                    <i class="fas fa-chart-line me-2"></i>User Registration Trends
+                </h5>
+            </div>
+            <div class="card-body">
+                <div class="chart-container">
+                    <canvas id="userGrowthChart"></canvas>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- User Type Distribution -->
+    <div class="col-lg-4">
+        <div class="card chart-card">
+            <div class="card-header">
+                <h5 class="mb-0">
+                    <i class="fas fa-chart-pie me-2"></i>User Types
+                </h5>
+            </div>
+            <div class="card-body">
+                <div class="chart-container">
+                    <canvas id="userTypeChart"></canvas>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Secondary Metrics Row -->
+<div class="row g-4 mb-4">
+    <!-- KYC Analytics -->
+    <div class="col-lg-6">
+        <div class="card">
+            <div class="card-header">
+                <h5 class="mb-0">
+                    <i class="fas fa-id-card me-2"></i>KYC Analytics
+                </h5>
+            </div>
+            <div class="card-body">
+                <div class="row g-3 mb-4">
+                    <div class="col-6">
+                        <div class="text-center p-3 bg-light rounded">
+                            <h4 class="text-primary mb-1">{{ kyc_submission_rate }}%</h4>
+                            <small class="text-muted">Submission Rate</small>
+                        </div>
+                    </div>
+                    <div class="col-6">
+                        <div class="text-center p-3 bg-light rounded">
+                            <h4 class="text-success mb-1">{{ kyc_approval_rate }}%</h4>
+                            <small class="text-muted">Approval Rate</small>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="row">
+                    <div class="col-6">
+                        <div class="d-flex justify-content-between">
+                            <span>Pending:</span>
+                            <span class="badge bg-warning">{{ kyc_stats.pending }}</span>
+                        </div>
+                    </div>
+                    <div class="col-6">
+                        <div class="d-flex justify-content-between">
+                            <span>Under Review:</span>
+                            <span class="badge bg-info">{{ kyc_stats.under_review }}</span>
+                        </div>
+                    </div>
+                </div>
+                <hr>
+                <div class="row">
+                    <div class="col-6">
+                        <div class="d-flex justify-content-between">
+                            <span>Approved:</span>
+                            <span class="badge bg-success">{{ kyc_stats.approved }}</span>
+                        </div>
+                    </div>
+                    <div class="col-6">
+                        <div class="d-flex justify-content-between">
+                            <span>Rejected:</span>
+                            <span class="badge bg-danger">{{ kyc_stats.rejected }}</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Geographic Distribution -->
+    <div class="col-lg-6">
+        <div class="card chart-card">
+            <div class="card-header">
+                <h5 class="mb-0">
+                    <i class="fas fa-globe me-2"></i>Geographic Distribution
+                </h5>
+            </div>
+            <div class="card-body">
+                <div class="chart-container">
+                    <canvas id="geographicChart"></canvas>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Monthly Growth Chart -->
+<div class="row g-4 mb-4">
+    <div class="col-12">
+        <div class="card chart-card">
+            <div class="card-header">
+                <h5 class="mb-0">
+                    <i class="fas fa-chart-bar me-2"></i>Monthly User Growth (Last 6 Months)
+                </h5>
+            </div>
+            <div class="card-body">
+                <div class="chart-container">
+                    <canvas id="monthlyGrowthChart"></canvas>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Data Tables Row -->
+<div class="row g-4">
+    <!-- Top Sellers -->
+    <div class="col-lg-6">
+        <div class="card table-card">
+            <div class="card-header">
+                <h5 class="mb-0">
+                    <i class="fas fa-trophy me-2"></i>Top Performing Sellers
+                </h5>
+            </div>
+            <div class="card-body p-0">
+                {% if top_sellers %}
+                    <div class="table-responsive">
+                        <table class="table table-hover mb-0">
+                            <thead>
+                                <tr>
+                                    <th>Seller</th>
+                                    <th>Revenue</th>
+                                    <th>Status</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for seller in top_sellers %}
+                                    <tr>
+                                        <td>
+                                            <div class="d-flex align-items-center">
+                                                <div class="avatar-circle bg-primary text-white me-2">
+                                                    {{ seller.username|slice:":1"|upper }}
+                                                </div>
+                                                <div>
+                                                    <div class="fw-semibold">
+                                                        {{ seller.business_name|default:seller.full_name|default:seller.username }}
+                                                    </div>
+                                                    <small class="text-muted">@{{ seller.username }}</small>
+                                                </div>
+                                            </div>
+                                        </td>
+                                        <td>
+                                            <span class="fw-bold text-success">{{ seller.total_revenue|floatformat:0 }} SAR</span>
+                                        </td>
+                                        <td>
+                                            {% if seller.kyc_status == 'approved' %}
+                                                <span class="badge bg-success">Verified</span>
+                                            {% elif seller.kyc_status == 'pending' %}
+                                                <span class="badge bg-warning">Pending</span>
+                                            {% elif seller.kyc_status == 'rejected' %}
+                                                <span class="badge bg-danger">Rejected</span>
+                                            {% else %}
+                                                <span class="badge bg-secondary">Unverified</span>
+                                            {% endif %}
+                                        </td>
+                                    </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                {% else %}
+                    <div class="text-center py-4">
+                        <i class="fas fa-store fa-3x text-muted mb-3"></i>
+                        <p class="text-muted">No sellers found</p>
+                    </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+
+    <!-- Recent Registrations -->
+    <div class="col-lg-6">
+        <div class="card table-card">
+            <div class="card-header">
+                <h5 class="mb-0">
+                    <i class="fas fa-user-plus me-2"></i>Recent Registrations
+                </h5>
+            </div>
+            <div class="card-body p-0">
+                {% if recent_users %}
+                    <div class="table-responsive">
+                        <table class="table table-hover mb-0">
+                            <thead>
+                                <tr>
+                                    <th>User</th>
+                                    <th>Type</th>
+                                    <th>Joined</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for user in recent_users %}
+                                    <tr>
+                                        <td>
+                                            <div class="d-flex align-items-center">
+                                                <div class="avatar-circle 
+                                                    {% if user.user_type == 'seller' %}bg-warning
+                                                    {% elif user.user_type == 'buyer' %}bg-info
+                                                    {% else %}bg-danger{% endif %} text-white me-2">
+                                                    {{ user.username|slice:":1"|upper }}
+                                                </div>
+                                                <div>
+                                                    <div class="fw-semibold">
+                                                        {{ user.full_name|default:user.username }}
+                                                    </div>
+                                                    <small class="text-muted">{{ user.email }}</small>
+                                                </div>
+                                            </div>
+                                        </td>
+                                        <td>
+                                            {% if user.user_type == 'seller' %}
+                                                <span class="badge bg-warning">Seller</span>
+                                            {% elif user.user_type == 'buyer' %}
+                                                <span class="badge bg-info">Buyer</span>
+                                            {% else %}
+                                                <span class="badge bg-danger">Admin</span>
+                                            {% endif %}
+                                        </td>
+                                        <td>
+                                            <small class="text-muted">{{ user.date_joined|timesince }} ago</small>
+                                        </td>
+                                    </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                {% else %}
+                    <div class="text-center py-4">
+                        <i class="fas fa-users fa-3x text-muted mb-3"></i>
+                        <p class="text-muted">No recent registrations</p>
+                    </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+// Chart.js configuration
+Chart.defaults.responsive = true;
+Chart.defaults.maintainAspectRatio = false;
+
+// Chart colors
+const colors = {
+    primary: '#10b981',
+    secondary: '#64748b',
+    success: '#22c55e',
+    warning: '#f59e0b',
+    danger: '#ef4444',
+    info: '#3b82f6'
+};
+
+// User Growth Chart
+const userGrowthCtx = document.getElementById('userGrowthChart').getContext('2d');
+const growthData = {{ growth_data|safe }};
+const sellersGrowthData = {{ sellers_growth_data|safe }};
+const buyersGrowthData = {{ buyers_growth_data|safe }};
+
+new Chart(userGrowthCtx, {
+    type: 'line',
+    data: {
+        labels: growthData.map(d => {
+            const date = new Date(d.date);
+            return date.toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
+        }),
+        datasets: [{
+            label: 'Total Users',
+            data: growthData.map(d => d.users),
+            borderColor: colors.primary,
+            backgroundColor: colors.primary + '20',
+            tension: 0.4,
+            fill: true
+        }, {
+            label: 'Sellers',
+            data: sellersGrowthData.map(d => d.sellers),
+            borderColor: colors.warning,
+            backgroundColor: colors.warning + '20',
+            tension: 0.4
+        }, {
+            label: 'Buyers',
+            data: buyersGrowthData.map(d => d.buyers),
+            borderColor: colors.info,
+            backgroundColor: colors.info + '20',
+            tension: 0.4
+        }]
+    },
+    options: {
+        plugins: {
+            legend: {
+                position: 'top'
+            }
+        },
+        scales: {
+            y: {
+                beginAtZero: true,
+                ticks: {
+                    precision: 0
+                }
+            }
+        }
+    }
+});
+
+// User Type Distribution Chart
+const userTypeCtx = document.getElementById('userTypeChart').getContext('2d');
+const userTypeData = {{ user_type_data|safe }};
+
+new Chart(userTypeCtx, {
+    type: 'doughnut',
+    data: {
+        labels: userTypeData.map(d => d.type),
+        datasets: [{
+            data: userTypeData.map(d => d.count),
+            backgroundColor: [colors.warning, colors.info, colors.danger],
+            borderWidth: 0
+        }]
+    },
+    options: {
+        plugins: {
+            legend: {
+                position: 'bottom'
+            }
+        }
+    }
+});
+
+// Geographic Distribution Chart
+const geographicCtx = document.getElementById('geographicChart').getContext('2d');
+const geographicData = {{ geographic_data|safe }};
+
+new Chart(geographicCtx, {
+    type: 'pie',
+    data: {
+        labels: geographicData.map(d => d.country),
+        datasets: [{
+            data: geographicData.map(d => d.users),
+            backgroundColor: [colors.success, colors.secondary],
+            borderWidth: 0
+        }]
+    },
+    options: {
+        plugins: {
+            legend: {
+                position: 'bottom'
+            }
+        }
+    }
+});
+
+// Monthly Growth Chart
+const monthlyGrowthCtx = document.getElementById('monthlyGrowthChart').getContext('2d');
+const monthlyGrowthData = {{ monthly_growth|safe }};
+
+new Chart(monthlyGrowthCtx, {
+    type: 'bar',
+    data: {
+        labels: monthlyGrowthData.map(d => d.month),
+        datasets: [{
+            label: 'Total Users',
+            data: monthlyGrowthData.map(d => d.total_users),
+            backgroundColor: colors.primary + '80',
+            borderColor: colors.primary,
+            borderWidth: 1
+        }, {
+            label: 'Sellers',
+            data: monthlyGrowthData.map(d => d.sellers),
+            backgroundColor: colors.warning + '80',
+            borderColor: colors.warning,
+            borderWidth: 1
+        }, {
+            label: 'Buyers',
+            data: monthlyGrowthData.map(d => d.buyers),
+            backgroundColor: colors.info + '80',
+            borderColor: colors.info,
+            borderWidth: 1
+        }]
+    },
+    options: {
+        plugins: {
+            legend: {
+                position: 'top'
+            }
+        },
+        scales: {
+            y: {
+                beginAtZero: true,
+                ticks: {
+                    precision: 0
+                }
+            }
+        }
+    }
+});
+
+// Auto-refresh data every 5 minutes
+setInterval(() => {
+    window.location.reload();
+}, 5 * 60 * 1000);
+</script>
+{% endblock %} 

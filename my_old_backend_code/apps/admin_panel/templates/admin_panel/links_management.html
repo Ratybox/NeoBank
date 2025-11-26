@@ -1,0 +1,391 @@
+{% extends 'admin_panel/base.html' %}
+
+{% block title %}Payment Links Management - Rabet Admin{% endblock %}
+
+{% block breadcrumb %}
+<li class="breadcrumb-item"><a href="{% url 'admin_panel:dashboard' %}">Dashboard</a></li>
+<li class="breadcrumb-item active">Payment Links</li>
+{% endblock %}
+
+{% block page_title %}Payment Links Management{% endblock %}
+
+{% block content %}
+<!-- Statistics Cards -->
+<div class="row mb-4">
+    <div class="col-md-3 mb-3">
+        <div class="card stat-card">
+            <div class="card-body">
+                <div class="d-flex justify-content-between">
+                    <div>
+                        <h6 class="card-subtitle mb-2 text-muted">Total Links</h6>
+                        <h3 class="card-title mb-0">{{ links_stats.total }}</h3>
+                    </div>
+                    <div class="align-self-center">
+                        <i class="fas fa-link fa-2x text-primary"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-md-3 mb-3">
+        <div class="card stat-card success">
+            <div class="card-body">
+                <div class="d-flex justify-content-between">
+                    <div>
+                        <h6 class="card-subtitle mb-2 text-muted">Active Links</h6>
+                        <h3 class="card-title mb-0">{{ links_stats.active }}</h3>
+                    </div>
+                    <div class="align-self-center">
+                        <i class="fas fa-check-circle fa-2x text-success"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-md-3 mb-3">
+        <div class="card stat-card warning">
+            <div class="card-body">
+                <div class="d-flex justify-content-between">
+                    <div>
+                        <h6 class="card-subtitle mb-2 text-muted">Expired Links</h6>
+                        <h3 class="card-title mb-0">{{ links_stats.expired }}</h3>
+                    </div>
+                    <div class="align-self-center">
+                        <i class="fas fa-clock fa-2x text-warning"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-md-3 mb-3">
+        <div class="card stat-card">
+            <div class="card-body">
+                <div class="d-flex justify-content-between">
+                    <div>
+                        <h6 class="card-subtitle mb-2 text-muted">Total Revenue</h6>
+                        <h3 class="card-title mb-0">{{ links_stats.total_revenue|floatformat:2 }} SAR</h3>
+                    </div>
+                    <div class="align-self-center">
+                        <i class="fas fa-dollar-sign fa-2x text-success"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Filters and Search -->
+<div class="card mb-4">
+    <div class="card-body">
+        <form method="get" class="row g-3">
+            <div class="col-md-3">
+                <label class="form-label">Status</label>
+                <select name="status" class="form-select filter-select">
+                    <option value="all" {% if status_filter == 'all' %}selected{% endif %}>All Status</option>
+                    <option value="active" {% if status_filter == 'active' %}selected{% endif %}>Active</option>
+                    <option value="expired" {% if status_filter == 'expired' %}selected{% endif %}>Expired</option>
+                    <option value="inactive" {% if status_filter == 'inactive' %}selected{% endif %}>Inactive</option>
+                </select>
+            </div>
+            
+            <div class="col-md-3">
+                <label class="form-label">Seller</label>
+                <select name="seller" class="form-select filter-select">
+                    <option value="all">All Sellers</option>
+                    <!-- You can add seller options here if needed -->
+                </select>
+            </div>
+            
+            <div class="col-md-3">
+                <label class="form-label">Product</label>
+                <select name="product" class="form-select filter-select">
+                    <option value="all">All Products</option>
+                    <!-- You can add product options here if needed -->
+                </select>
+            </div>
+            
+            <div class="col-md-3">
+                <label class="form-label">Search</label>
+                <div class="input-group">
+                    <input type="text" name="search" class="form-control search-box" 
+                           placeholder="Link code, product..." value="{{ search_query }}">
+                    <button class="btn btn-primary" type="submit">
+                        <i class="fas fa-search"></i>
+                    </button>
+                </div>
+            </div>
+        </form>
+    </div>
+</div>
+
+<!-- Links Table -->
+<div class="card">
+    <div class="card-header d-flex justify-content-between align-items-center">
+        <h5 class="mb-0">Payment Links ({{ total_links }})</h5>
+        <div class="btn-group" role="group">
+            <a href="{% url 'admin_panel:products_analytics' %}" class="btn btn-outline-primary btn-sm">
+                <i class="fas fa-chart-line me-1"></i> Analytics
+            </a>
+        </div>
+    </div>
+    
+    <div class="card-body p-0">
+        {% if page_obj.object_list %}
+        <div class="table-responsive">
+            <table class="table table-hover mb-0">
+                <thead>
+                    <tr>
+                        <th>Link Code</th>
+                        <th>Product</th>
+                        <th>Seller</th>
+                        <th>Status</th>
+                        <th>Views</th>
+                        <th>Clicks</th>
+                        <th>Conversions</th>
+                        <th>Revenue</th>
+                        <th>Conversion Rate</th>
+                        <th>Created</th>
+                        <th>Expires</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for link in page_obj.object_list %}
+                    <tr>
+                        <td>
+                            <code class="text-primary">{{ link.link_code }}</code>
+                        </td>
+                        <td>
+                            <div>
+                                <strong>{{ link.product.name|truncatechars:25 }}</strong>
+                                <br>
+                                <small class="text-muted">{{ link.product.base_price }} SAR</small>
+                            </div>
+                        </td>
+                        <td>
+                            <a href="{% url 'admin_panel:seller_products' link.product.seller.id %}" 
+                               class="text-decoration-none">
+                                {{ link.product.seller.business_name|default:link.product.seller.username|truncatechars:20 }}
+                            </a>
+                        </td>
+                        <td>
+                            {% if link.is_active and not link.is_expired %}
+                                <span class="badge badge-status badge-approved">
+                                    <i class="fas fa-check me-1"></i> Active
+                                </span>
+                            {% elif link.is_expired %}
+                                <span class="badge badge-status badge-rejected">
+                                    <i class="fas fa-clock me-1"></i> Expired
+                                </span>
+                            {% else %}
+                                <span class="badge badge-status badge-pending">
+                                    <i class="fas fa-pause me-1"></i> Inactive
+                                </span>
+                            {% endif %}
+                        </td>
+                        <td>
+                            <span class="fw-bold">{{ link.real_view_count }}</span>
+                        </td>
+                        <td>
+                            <span class="fw-bold text-info">{{ link.get_real_click_count }}</span>
+                        </td>
+                        <td>
+                            <span class="fw-bold text-success">{{ link.real_conversion_count }}</span>
+                        </td>
+                        <td>
+                            <span class="fw-bold text-primary">{{ link.real_total_revenue|floatformat:2 }} SAR</span>
+                        </td>
+                        <td>
+                            {% if link.real_view_count > 0 %}
+                                <span class="badge {% if link.conversion_rate > 5 %}bg-success{% elif link.conversion_rate > 2 %}bg-warning{% else %}bg-secondary{% endif %}">
+                                    {{ link.conversion_rate|floatformat:1 }}%
+                                </span>
+                            {% else %}
+                                <span class="badge bg-secondary">0%</span>
+                            {% endif %}
+                        </td>
+                        <td>
+                            <small>{{ link.created_at|date:"M d, Y" }}</small>
+                        </td>
+                        <td>
+                            {% if link.is_expired %}
+                                <small class="text-danger">{{ link.expiry_date|date:"M d, Y" }}</small>
+                            {% else %}
+                                <small class="text-muted">{{ link.expiry_date|date:"M d, Y" }}</small>
+                            {% endif %}
+                        </td>
+                        <td>
+                            <div class="btn-group-vertical btn-group-sm">
+                                <a href="{% url 'admin_panel:link_detail' link.link_code %}" 
+                                   class="btn btn-outline-primary btn-sm">
+                                    <i class="fas fa-eye"></i>
+                                </a>
+                                <a href="{{ link.get_public_url }}" 
+                                   target="_blank"
+                                   class="btn btn-outline-info btn-sm">
+                                    <i class="fas fa-external-link-alt"></i>
+                                </a>
+                                {% if link.is_active and not link.is_expired %}
+                                    <button class="btn btn-outline-warning btn-sm" 
+                                            onclick="toggleLinkStatus('{{ link.link_code }}', 'deactivate')">
+                                        <i class="fas fa-pause"></i>
+                                    </button>
+                                {% elif not link.is_expired %}
+                                    <button class="btn btn-outline-success btn-sm" 
+                                            onclick="toggleLinkStatus('{{ link.link_code }}', 'activate')">
+                                        <i class="fas fa-play"></i>
+                                    </button>
+                                {% endif %}
+                            </div>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        
+        <!-- Pagination -->
+        {% if page_obj.has_other_pages %}
+        <div class="card-footer">
+            <nav aria-label="Links pagination">
+                <ul class="pagination justify-content-center mb-0">
+                    {% if page_obj.has_previous %}
+                        <li class="page-item">
+                            <a class="page-link" href="?page={{ page_obj.previous_page_number }}{% if request.GET.status %}&status={{ request.GET.status }}{% endif %}{% if request.GET.seller %}&seller={{ request.GET.seller }}{% endif %}{% if request.GET.search %}&search={{ request.GET.search }}{% endif %}">
+                                <i class="fas fa-chevron-left"></i>
+                            </a>
+                        </li>
+                    {% endif %}
+                    
+                    {% for num in page_obj.paginator.page_range %}
+                        {% if page_obj.number == num %}
+                            <li class="page-item active">
+                                <span class="page-link">{{ num }}</span>
+                            </li>
+                        {% else %}
+                            <li class="page-item">
+                                <a class="page-link" href="?page={{ num }}{% if request.GET.status %}&status={{ request.GET.status }}{% endif %}{% if request.GET.seller %}&seller={{ request.GET.seller }}{% endif %}{% if request.GET.search %}&search={{ request.GET.search }}{% endif %}">{{ num }}</a>
+                            </li>
+                        {% endif %}
+                    {% endfor %}
+                    
+                    {% if page_obj.has_next %}
+                        <li class="page-item">
+                            <a class="page-link" href="?page={{ page_obj.next_page_number }}{% if request.GET.status %}&status={{ request.GET.status }}{% endif %}{% if request.GET.seller %}&seller={{ request.GET.seller }}{% endif %}{% if request.GET.search %}&search={{ request.GET.search }}{% endif %}">
+                                <i class="fas fa-chevron-right"></i>
+                            </a>
+                        </li>
+                    {% endif %}
+                </ul>
+            </nav>
+        </div>
+        {% endif %}
+        
+        {% else %}
+        <div class="text-center py-5">
+            <i class="fas fa-link fa-3x text-muted mb-3"></i>
+            <h5 class="text-muted">No Payment Links Found</h5>
+            <p class="text-muted">No payment links match the current search criteria.</p>
+        </div>
+        {% endif %}
+    </div>
+</div>
+
+<!-- Top Performing Links -->
+{% if top_links %}
+<div class="card mt-4">
+    <div class="card-header">
+        <h5 class="card-title mb-0">
+            <i class="fas fa-star text-warning me-2"></i>
+            Top Performing Links
+        </h5>
+    </div>
+    <div class="card-body p-0">
+        <div class="table-responsive">
+            <table class="table table-sm mb-0">
+                <thead class="table-light">
+                    <tr>
+                        <th>#</th>
+                        <th>Link Code</th>
+                        <th>Product</th>
+                        <th>Revenue</th>
+                        <th>Conversions</th>
+                        <th>Conversion Rate</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for link in top_links %}
+                    <tr>
+                        <td>{{ forloop.counter }}</td>
+                        <td>
+                            <a href="{% url 'admin_panel:link_detail' link.link_code %}" 
+                               class="text-decoration-none">
+                                <code>{{ link.link_code }}</code>
+                            </a>
+                        </td>
+                        <td>{{ link.product.name|truncatechars:30 }}</td>
+                        <td>
+                            <strong class="text-success">{{ link.get_real_total_revenue|floatformat:2 }} SAR</strong>
+                        </td>
+                        <td>
+                            <span class="badge bg-primary">{{ link.get_real_conversion_count }}</span>
+                        </td>
+                        <td>
+                            {% if link.get_real_view_count > 0 %}
+                                <span class="badge {% if link.get_conversion_rate > 5 %}bg-success{% elif link.get_conversion_rate > 2 %}bg-warning{% else %}bg-secondary{% endif %}">
+                                    {{ link.get_conversion_rate|floatformat:1 }}%
+                                </span>
+                            {% else %}
+                                <span class="badge bg-secondary">0%</span>
+                            {% endif %}
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+{% endif %}
+{% endblock %}
+
+{% block extra_js %}
+<script>
+// Toggle link status
+function toggleLinkStatus(linkCode, action) {
+    const actionText = action === 'activate' ? 'activate' : 'deactivate';
+    
+    if (confirm(`Are you sure you want to ${actionText} this payment link?`)) {
+        // This would need to be implemented as an AJAX endpoint
+        // For now, redirect to link detail page
+        window.location.href = `/admin-panel/links/${linkCode}/`;
+    }
+}
+
+// Auto-submit form on filter change
+document.querySelectorAll('.filter-select').forEach(select => {
+    select.addEventListener('change', function() {
+        this.form.submit();
+    });
+});
+
+// Copy link code to clipboard
+function copyLinkCode(linkCode) {
+    navigator.clipboard.writeText(linkCode).then(function() {
+        // Show toast notification
+        const toast = document.createElement('div');
+        toast.className = 'alert alert-success position-fixed';
+        toast.style.cssText = 'top: 20px; right: 20px; z-index: 9999;';
+        toast.textContent = 'Link code copied to clipboard!';
+        document.body.appendChild(toast);
+        
+        setTimeout(() => {
+            document.body.removeChild(toast);
+        }, 3000);
+    });
+}
+</script>
+{% endblock %} 

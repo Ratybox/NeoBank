@@ -1,0 +1,365 @@
+@import "tailwindcss";
+
+:root {
+  /* Forest Theme - Light Mode */
+  --forest-50: #f0fdf4;
+  --forest-100: #dcfce7;
+  --forest-200: #bbf7d0;
+  --forest-300: #86efac;
+  --forest-400: #4ade80;
+  --forest-500: #22c55e;
+  --forest-600: #16a34a;
+  --forest-700: #15803d;
+  --forest-800: #166534;
+  --forest-900: #14532d;
+  --forest-950: #052e16;
+
+  /* Earth Tones */
+  --earth-100: #fef3c7;
+  --earth-200: #fde68a;
+  --earth-300: #fcd34d;
+  --earth-400: #fbbf24;
+  --earth-500: #f59e0b;
+  --earth-600: #d97706;
+  --earth-700: #b45309;
+  --earth-800: #92400e;
+  --earth-900: #78350f;
+
+  /* UI Colors - Light */
+  --background: #f8fdf9;
+  --background-secondary: #ffffff;
+  --foreground: #0f1f13;
+  --foreground-secondary: #374a3c;
+  --foreground-muted: #5c7363;
+  --border: #d1e7d7;
+  --border-light: #e8f5eb;
+  --accent: #16a34a;
+  --accent-hover: #15803d;
+  --accent-light: #dcfce7;
+  --card: #ffffff;
+  --card-hover: #f0fdf4;
+  --sidebar: linear-gradient(180deg, #0f2517 0%, #14532d 50%, #166534 100%);
+  --sidebar-text: #dcfce7;
+  --sidebar-text-muted: #86efac;
+  --sidebar-hover: rgba(255, 255, 255, 0.1);
+  --sidebar-active: rgba(255, 255, 255, 0.15);
+  
+  /* Chart Colors */
+  --chart-1: #22c55e;
+  --chart-2: #16a34a;
+  --chart-3: #15803d;
+  --chart-4: #166534;
+  --chart-5: #14532d;
+  --chart-danger: #ef4444;
+  --chart-warning: #f59e0b;
+  
+  /* Shadows */
+  --shadow-sm: 0 1px 2px 0 rgb(0 0 0 / 0.05);
+  --shadow-md: 0 4px 6px -1px rgb(0 0 0 / 0.1), 0 2px 4px -2px rgb(0 0 0 / 0.1);
+  --shadow-lg: 0 10px 15px -3px rgb(0 0 0 / 0.1), 0 4px 6px -4px rgb(0 0 0 / 0.1);
+  --shadow-glow: 0 0 20px rgba(34, 197, 94, 0.3);
+}
+
+[data-theme="dark"] {
+  /* UI Colors - Dark */
+  --background: #0a1510;
+  --background-secondary: #0f1f15;
+  --foreground: #ecfdf5;
+  --foreground-secondary: #bbf7d0;
+  --foreground-muted: #86efac;
+  --border: #1f3d2a;
+  --border-light: #163824;
+  --accent: #4ade80;
+  --accent-hover: #22c55e;
+  --accent-light: #14532d;
+  --card: #0f1f15;
+  --card-hover: #163824;
+  --sidebar: linear-gradient(180deg, #020a05 0%, #0a1510 50%, #0f1f15 100%);
+  --sidebar-text: #dcfce7;
+  --sidebar-text-muted: #4ade80;
+  --sidebar-hover: rgba(255, 255, 255, 0.08);
+  --sidebar-active: rgba(74, 222, 128, 0.15);
+  
+  /* Chart Colors - adjusted for dark mode */
+  --chart-1: #4ade80;
+  --chart-2: #22c55e;
+  --chart-3: #16a34a;
+  --chart-4: #15803d;
+  --chart-5: #166534;
+  
+  --shadow-glow: 0 0 30px rgba(74, 222, 128, 0.2);
+}
+
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --font-sans: var(--font-geist-sans);
+  --font-mono: var(--font-geist-mono);
+}
+
+* {
+  scrollbar-width: thin;
+  scrollbar-color: var(--accent) var(--border);
+}
+
+*::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+
+*::-webkit-scrollbar-track {
+  background: var(--border);
+  border-radius: 4px;
+}
+
+*::-webkit-scrollbar-thumb {
+  background: var(--accent);
+  border-radius: 4px;
+}
+
+*::-webkit-scrollbar-thumb:hover {
+  background: var(--accent-hover);
+}
+
+body {
+  background: var(--background);
+  color: var(--foreground);
+  font-family: var(--font-sans), system-ui, -apple-system, sans-serif;
+  min-height: 100vh;
+}
+
+/* Leaf pattern background */
+.leaf-pattern {
+  background-image: 
+    url("data:image/svg+xml,%3Csvg width='60' height='60' viewBox='0 0 60 60' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath d='M30 5c-5 0-10 5-10 15s5 15 10 15 10-5 10-15-5-15-10-15z' fill='%2322c55e' fill-opacity='0.03'/%3E%3C/svg%3E"),
+    linear-gradient(135deg, var(--background) 0%, var(--forest-50) 100%);
+  background-size: 60px 60px, 100% 100%;
+}
+
+[data-theme="dark"] .leaf-pattern {
+  background-image: 
+    url("data:image/svg+xml,%3Csvg width='60' height='60' viewBox='0 0 60 60' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath d='M30 5c-5 0-10 5-10 15s5 15 10 15 10-5 10-15-5-15-10-15z' fill='%234ade80' fill-opacity='0.02'/%3E%3C/svg%3E"),
+    linear-gradient(135deg, var(--background) 0%, #0a1f12 100%);
+}
+
+/* Glassmorphism cards */
+.glass-card {
+  background: rgba(255, 255, 255, 0.8);
+  backdrop-filter: blur(10px);
+  border: 1px solid var(--border);
+  box-shadow: var(--shadow-md);
+}
+
+[data-theme="dark"] .glass-card {
+  background: rgba(15, 31, 21, 0.8);
+}
+
+/* Animated gradient border */
+.gradient-border {
+  position: relative;
+  background: var(--card);
+  border-radius: 12px;
+}
+
+.gradient-border::before {
+  content: '';
+  position: absolute;
+  inset: -2px;
+  background: linear-gradient(135deg, var(--forest-400), var(--forest-600), var(--forest-400));
+  border-radius: 14px;
+  z-index: -1;
+  opacity: 0;
+  transition: opacity 0.3s ease;
+}
+
+.gradient-border:hover::before {
+  opacity: 1;
+}
+
+/* KPI counter animation */
+@keyframes countUp {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.animate-count {
+  animation: countUp 0.5s ease-out forwards;
+}
+
+/* Skeleton loading */
+@keyframes shimmer {
+  0% {
+    background-position: -200% 0;
+  }
+  100% {
+    background-position: 200% 0;
+  }
+}
+
+.skeleton {
+  background: linear-gradient(
+    90deg,
+    var(--border) 0%,
+    var(--border-light) 50%,
+    var(--border) 100%
+  );
+  background-size: 200% 100%;
+  animation: shimmer 1.5s infinite;
+  border-radius: 8px;
+}
+
+/* Pulse glow effect */
+@keyframes pulseGlow {
+  0%, 100% {
+    box-shadow: 0 0 5px rgba(34, 197, 94, 0.3);
+  }
+  50% {
+    box-shadow: 0 0 20px rgba(34, 197, 94, 0.6);
+  }
+}
+
+.pulse-glow {
+  animation: pulseGlow 2s ease-in-out infinite;
+}
+
+/* Leaflet custom styles */
+.leaflet-container {
+  background: var(--background-secondary);
+  border-radius: 12px;
+  font-family: inherit;
+}
+
+.leaflet-popup-content-wrapper {
+  background: var(--card);
+  color: var(--foreground);
+  border-radius: 12px;
+  box-shadow: var(--shadow-lg);
+}
+
+.leaflet-popup-tip {
+  background: var(--card);
+}
+
+.custom-tooltip {
+  background: var(--card) !important;
+  color: var(--foreground) !important;
+  border: 1px solid var(--border) !important;
+  border-radius: 8px !important;
+  padding: 8px 12px !important;
+  box-shadow: var(--shadow-md) !important;
+  font-size: 13px !important;
+}
+
+.custom-tooltip::before {
+  border-top-color: var(--card) !important;
+}
+
+/* Data table row animation */
+@keyframes fadeInRow {
+  from {
+    opacity: 0;
+    transform: translateX(-10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+
+.table-row-animate {
+  animation: fadeInRow 0.3s ease-out forwards;
+}
+
+/* Chart container */
+.chart-container {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  min-height: 300px;
+}
+
+/* Navigation indicator */
+.nav-indicator {
+  position: absolute;
+  left: 0;
+  width: 3px;
+  background: linear-gradient(180deg, var(--forest-400), var(--forest-600));
+  border-radius: 0 4px 4px 0;
+  transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+/* Focus styles */
+:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+/* Selection */
+::selection {
+  background: var(--accent-light);
+  color: var(--foreground);
+}
+
+/* Transition utilities */
+.transition-smooth {
+  transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+/* Map legend */
+.map-legend {
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 12px;
+  box-shadow: var(--shadow-md);
+}
+
+.map-legend-gradient {
+  width: 20px;
+  height: 150px;
+  background: linear-gradient(180deg, #22c55e 0%, #fbbf24 50%, #ef4444 100%);
+  border-radius: 4px;
+}
+
+/* Year slider */
+.year-slider {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 100%;
+  height: 6px;
+  background: var(--border);
+  border-radius: 3px;
+  outline: none;
+}
+
+.year-slider::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 20px;
+  height: 20px;
+  background: var(--accent);
+  border-radius: 50%;
+  cursor: pointer;
+  box-shadow: var(--shadow-md);
+  transition: transform 0.2s ease;
+}
+
+.year-slider::-webkit-slider-thumb:hover {
+  transform: scale(1.2);
+}
+
+.year-slider::-moz-range-thumb {
+  width: 20px;
+  height: 20px;
+  background: var(--accent);
+  border-radius: 50%;
+  cursor: pointer;
+  border: none;
+  box-shadow: var(--shadow-md);
+}

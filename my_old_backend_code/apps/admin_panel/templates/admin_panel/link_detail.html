@@ -1,0 +1,420 @@
+{% extends 'admin_panel/base.html' %}
+
+{% block title %}Payment Link Details - {{ link.link_code }} - Rabet Admin{% endblock %}
+
+{% block breadcrumb %}
+<li class="breadcrumb-item"><a href="{% url 'admin_panel:dashboard' %}">Dashboard</a></li>
+<li class="breadcrumb-item"><a href="{% url 'admin_panel:links_management' %}">Payment Links</a></li>
+<li class="breadcrumb-item active">{{ link.link_code }}</li>
+{% endblock %}
+
+{% block page_title %}Payment Link Details{% endblock %}
+
+{% block content %}
+<!-- Link Info Header -->
+<div class="row mb-4">
+    <div class="col-12">
+        <div class="card">
+            <div class="card-body">
+                <div class="row align-items-center">
+                    <div class="col-md-8">
+                        <div class="d-flex align-items-center mb-3">
+                            <i class="fas fa-link fa-2x text-primary me-3"></i>
+                            <div>
+                                <h4 class="mb-1">
+                                    <code class="text-primary">{{ link.link_code }}</code>
+                                    {% if link.is_active and not link.is_expired %}
+                                        <span class="badge badge-status badge-approved ms-2">Active</span>
+                                    {% elif link.is_expired %}
+                                        <span class="badge badge-status badge-rejected ms-2">Expired</span>
+                                    {% else %}
+                                        <span class="badge badge-status badge-pending ms-2">Inactive</span>
+                                    {% endif %}
+                                </h4>
+                                <p class="text-muted mb-0">
+                                    Product: <strong>{{ link.product.name }}</strong> by 
+                                    <a href="{% url 'admin_panel:seller_products' link.product.seller.id %}" 
+                                       class="text-decoration-none">
+                                        {{ link.product.seller.business_name|default:link.product.seller.username }}
+                                    </a>
+                                </p>
+                            </div>
+                        </div>
+                        
+                        <div class="row">
+                            <div class="col-md-6">
+                                <p><strong>Product Price:</strong> {{ link.product.base_price }} SAR</p>
+                                <p><strong>Created:</strong> {{ link.created_at|date:"M d, Y H:i" }}</p>
+                            </div>
+                            <div class="col-md-6">
+                                <p><strong>Expires:</strong> 
+                                    <span class="{% if link.is_expired %}text-danger{% else %}text-muted{% endif %}">
+                                        {{ link.expiry_date|date:"M d, Y H:i" }}
+                                    </span>
+                                </p>
+                                <p><strong>Last Activity:</strong> {{ link.updated_at|date:"M d, Y H:i" }}</p>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="col-md-4">
+                        <div class="text-center">
+                            <div class="mb-3">
+                                <a href="{{ link.get_public_url }}" target="_blank" 
+                                   class="btn btn-outline-primary btn-lg">
+                                    <i class="fas fa-external-link-alt me-2"></i>
+                                    View Public Link
+                                </a>
+                            </div>
+                            
+                            {% if not link.is_expired %}
+                            <form method="post" class="d-inline">
+                                {% csrf_token %}
+                                {% if link.is_active %}
+                                    <button type="submit" name="action" value="deactivate" 
+                                            class="btn btn-warning me-2">
+                                        <i class="fas fa-pause me-1"></i> Deactivate
+                                    </button>
+                                {% else %}
+                                    <button type="submit" name="action" value="activate" 
+                                            class="btn btn-success me-2">
+                                        <i class="fas fa-play me-1"></i> Activate
+                                    </button>
+                                {% endif %}
+                            </form>
+                            {% endif %}
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Performance Metrics -->
+<div class="row mb-4">
+    <div class="col-md-3 mb-3">
+        <div class="card stat-card">
+            <div class="card-body text-center">
+                <i class="fas fa-eye fa-2x text-info mb-2"></i>
+                <h3 class="mb-1">{{ link.real_view_count }}</h3>
+                <p class="text-muted mb-0">Total Views</p>
+                <small class="text-success">
+                    <i class="fas fa-chart-line me-1"></i>
+                    From API calls
+                </small>
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-md-3 mb-3">
+        <div class="card stat-card">
+            <div class="card-body text-center">
+                <i class="fas fa-mouse-pointer fa-2x text-primary mb-2"></i>
+                <h3 class="mb-1">{{ link.real_click_count }}</h3>
+                <p class="text-muted mb-0">Total Clicks</p>
+                <small class="text-muted">
+                    {% if link.real_view_count > 0 %}
+                        {{ link.click_through_rate|floatformat:1 }}% CTR
+                    {% else %}
+                        0% CTR
+                    {% endif %}
+                </small>
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-md-3 mb-3">
+        <div class="card stat-card success">
+            <div class="card-body text-center">
+                <i class="fas fa-shopping-cart fa-2x text-success mb-2"></i>
+                <h3 class="mb-1">{{ link.real_conversion_count }}</h3>
+                <p class="text-muted mb-0">Conversions</p>
+                <small class="text-muted">
+                    {% if link.real_view_count > 0 %}
+                        {{ link.conversion_rate|floatformat:1 }}% Rate
+                    {% else %}
+                        0% Rate
+                    {% endif %}
+                </small>
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-md-3 mb-3">
+        <div class="card stat-card">
+            <div class="card-body text-center">
+                <i class="fas fa-dollar-sign fa-2x text-warning mb-2"></i>
+                <h3 class="mb-1">{{ link.real_total_revenue|floatformat:2 }}</h3>
+                <p class="text-muted mb-0">Revenue (SAR)</p>
+                <small class="text-muted">
+                    {% if link.real_conversion_count > 0 %}
+                        {{ link.avg_revenue_per_sale|floatformat:2 }} avg/sale
+                    {% else %}
+                        0 avg/sale
+                    {% endif %}
+                </small>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Analytics Chart -->
+<div class="row mb-4">
+    <div class="col-12">
+        <div class="card">
+            <div class="card-header">
+                <h5 class="card-title mb-0">
+                    <i class="fas fa-chart-line text-primary me-2"></i>
+                    Performance Analytics (Last 30 Days)
+                </h5>
+            </div>
+            <div class="card-body">
+                <canvas id="performanceChart" height="100"></canvas>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Recent Activity -->
+<div class="row">
+    <div class="col-md-8">
+        <div class="card">
+            <div class="card-header">
+                <h5 class="card-title mb-0">
+                    <i class="fas fa-history text-info me-2"></i>
+                    Recent Activity
+                </h5>
+            </div>
+            <div class="card-body">
+                {% if recent_events %}
+                <div class="table-responsive">
+                    <table class="table table-sm table-hover">
+                        <thead>
+                            <tr>
+                                <th>Event</th>
+                                <th>IP Address</th>
+                                <th>User Agent</th>
+                                <th>Timestamp</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for event in recent_events %}
+                            <tr>
+                                <td>
+                                    {% if event.event_type == 'view' %}
+                                        <span class="badge bg-info">
+                                            <i class="fas fa-eye me-1"></i> View
+                                        </span>
+                                    {% elif event.event_type == 'click' %}
+                                        <span class="badge bg-primary">
+                                            <i class="fas fa-mouse-pointer me-1"></i> Click
+                                        </span>
+                                    {% elif event.event_type == 'conversion' %}
+                                        <span class="badge bg-success">
+                                            <i class="fas fa-shopping-cart me-1"></i> Conversion
+                                        </span>
+                                    {% endif %}
+                                </td>
+                                <td>
+                                    <code class="small">{{ event.ip_address|default:"N/A" }}</code>
+                                </td>
+                                <td>
+                                    <small class="text-muted">{{ event.user_agent|truncatechars:50|default:"N/A" }}</small>
+                                </td>
+                                <td>
+                                    <small>{{ event.created_at|date:"M d, H:i" }}</small>
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+                {% else %}
+                <div class="text-center py-4">
+                    <i class="fas fa-inbox fa-2x text-muted mb-2"></i>
+                    <p class="text-muted">No recent activity recorded</p>
+                </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-md-4">
+        <!-- Quick Stats -->
+        <div class="card mb-3">
+            <div class="card-header">
+                <h6 class="card-title mb-0">Quick Statistics</h6>
+            </div>
+            <div class="card-body">
+                <div class="row">
+                    <div class="col-6">
+                        <div class="text-center p-2 border rounded">
+                            <h5 class="mb-1">{{ link.real_view_count }}</h5>
+                            <small class="text-muted">Views</small>
+                        </div>
+                    </div>
+                    <div class="col-6">
+                        <div class="text-center p-2 border rounded">
+                            <h5 class="mb-1">{{ link.real_click_count }}</h5>
+                            <small class="text-muted">Clicks</small>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="row mt-2">
+                    <div class="col-6">
+                        <div class="text-center p-2 border rounded">
+                            <h5 class="mb-1">{{ link.real_conversion_count }}</h5>
+                            <small class="text-muted">Sales</small>
+                        </div>
+                    </div>
+                    <div class="col-6">
+                        <div class="text-center p-2 border rounded">
+                            <h5 class="mb-1">{{ link.real_total_revenue|floatformat:0 }}</h5>
+                            <small class="text-muted">SAR</small>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Link Information -->
+        <div class="card">
+            <div class="card-header">
+                <h6 class="card-title mb-0">Link Information</h6>
+            </div>
+            <div class="card-body">
+                <div class="mb-3">
+                    <label class="form-label small">Public URL:</label>
+                    <div class="input-group input-group-sm">
+                        <input type="text" class="form-control" 
+                               value="{{ link.get_public_url }}" 
+                               id="publicUrl" readonly>
+                        <button class="btn btn-outline-secondary" 
+                                onclick="copyToClipboard('publicUrl')">
+                            <i class="fas fa-copy"></i>
+                        </button>
+                    </div>
+                </div>
+                
+                <div class="mb-3">
+                    <label class="form-label small">Link Code:</label>
+                    <div class="input-group input-group-sm">
+                        <input type="text" class="form-control" 
+                               value="{{ link.link_code }}" 
+                               id="linkCode" readonly>
+                        <button class="btn btn-outline-secondary" 
+                                onclick="copyToClipboard('linkCode')">
+                            <i class="fas fa-copy"></i>
+                        </button>
+                    </div>
+                </div>
+                
+                <div class="row">
+                    <div class="col-12">
+                        <small class="text-muted">
+                            <strong>Status:</strong> 
+                            {% if link.is_active and not link.is_expired %}
+                                <span class="text-success">Active</span>
+                            {% elif link.is_expired %}
+                                <span class="text-danger">Expired</span>
+                            {% else %}
+                                <span class="text-warning">Inactive</span>
+                            {% endif %}
+                        </small>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+// Performance Chart
+const ctx = document.getElementById('performanceChart').getContext('2d');
+const analyticsData = {{ daily_analytics|safe }};
+
+new Chart(ctx, {
+    type: 'line',
+    data: {
+        labels: analyticsData.map(item => new Date(item.date).toLocaleDateString('en-US')),
+        datasets: [
+            {
+                label: 'Views',
+                data: analyticsData.map(item => item.views),
+                borderColor: '#17a2b8',
+                backgroundColor: 'rgba(23, 162, 184, 0.1)',
+                borderWidth: 2,
+                fill: false,
+                tension: 0.4
+            },
+            {
+                label: 'Clicks',
+                data: analyticsData.map(item => item.clicks),
+                borderColor: '#007bff',
+                backgroundColor: 'rgba(0, 123, 255, 0.1)',
+                borderWidth: 2,
+                fill: false,
+                tension: 0.4
+            },
+            {
+                label: 'Conversions',
+                data: analyticsData.map(item => item.conversions),
+                borderColor: '#28a745',
+                backgroundColor: 'rgba(40, 167, 69, 0.1)',
+                borderWidth: 2,
+                fill: false,
+                tension: 0.4
+            }
+        ]
+    },
+    options: {
+        responsive: true,
+        interaction: {
+            intersect: false,
+            mode: 'index'
+        },
+        plugins: {
+            legend: {
+                position: 'top',
+            }
+        },
+        scales: {
+            y: {
+                beginAtZero: true,
+                grid: {
+                    color: 'rgba(0,0,0,0.05)'
+                }
+            },
+            x: {
+                grid: {
+                    display: false
+                }
+            }
+        }
+    }
+});
+
+// Copy to clipboard function
+function copyToClipboard(elementId) {
+    const element = document.getElementById(elementId);
+    element.select();
+    element.setSelectionRange(0, 99999);
+    navigator.clipboard.writeText(element.value).then(function() {
+        // Show toast notification
+        const toast = document.createElement('div');
+        toast.className = 'alert alert-success position-fixed';
+        toast.style.cssText = 'top: 20px; right: 20px; z-index: 9999;';
+        toast.textContent = 'Copied to clipboard!';
+        document.body.appendChild(toast);
+        
+        setTimeout(() => {
+            document.body.removeChild(toast);
+        }, 2000);
+    });
+}
+</script>
+{% endblock %} 

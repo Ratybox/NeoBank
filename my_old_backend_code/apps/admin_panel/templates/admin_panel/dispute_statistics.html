@@ -1,0 +1,363 @@
+{% extends 'admin_panel/base.html' %}
+
+{% block title %}Dispute Statistics - Rabet Admin{% endblock %}
+
+{% block breadcrumb %}
+<li class="breadcrumb-item"><a href="{% url 'admin_panel:dashboard' %}">Dashboard</a></li>
+<li class="breadcrumb-item"><a href="{% url 'admin_panel:disputes_management' %}">Disputes</a></li>
+<li class="breadcrumb-item active">Statistics</li>
+{% endblock %}
+
+{% block page_title %}Dispute Statistics{% endblock %}
+
+{% block content %}
+<!-- Statistics Overview -->
+<div class="row g-4 mb-4">
+    <div class="col-xl-2 col-md-4 col-sm-6">
+        <div class="card stat-card">
+            <div class="card-body">
+                <div class="d-flex justify-content-between align-items-center">
+                    <div>
+                        <h2 class="text-primary">{{ total_disputes }}</h2>
+                        <p class="card-title text-muted mb-0">Total Disputes</p>
+                    </div>
+                    <i class="fas fa-gavel text-primary"></i>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-xl-2 col-md-4 col-sm-6">
+        <div class="card stat-card warning">
+            <div class="card-body">
+                <div class="d-flex justify-content-between align-items-center">
+                    <div>
+                        <h2 class="text-warning">{{ open_disputes }}</h2>
+                        <p class="card-title text-muted mb-0">Open</p>
+                    </div>
+                    <i class="fas fa-exclamation-triangle text-warning"></i>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-xl-2 col-md-4 col-sm-6">
+        <div class="card stat-card success">
+            <div class="card-body">
+                <div class="d-flex justify-content-between align-items-center">
+                    <div>
+                        <h2 class="text-success">{{ resolved_disputes }}</h2>
+                        <p class="card-title text-muted mb-0">Resolved</p>
+                    </div>
+                    <i class="fas fa-check-circle text-success"></i>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-xl-2 col-md-4 col-sm-6">
+        <div class="card stat-card">
+            <div class="card-body">
+                <div class="d-flex justify-content-between align-items-center">
+                    <div>
+                        <h2 class="text-info">{{ refunded_disputes }}</h2>
+                        <p class="card-title text-muted mb-0">Refunded</p>
+                    </div>
+                    <i class="fas fa-undo text-info"></i>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-xl-2 col-md-4 col-sm-6">
+        <div class="card stat-card">
+            <div class="card-body">
+                <div class="d-flex justify-content-between align-items-center">
+                    <div>
+                        <h2 class="text-purple">{{ released_disputes }}</h2>
+                        <p class="card-title text-muted mb-0">Released</p>
+                    </div>
+                    <i class="fas fa-handshake text-purple"></i>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-xl-2 col-md-4 col-sm-6">
+        <div class="card stat-card">
+            <div class="card-body">
+                <div class="d-flex justify-content-between align-items-center">
+                    <div>
+                        <h2 class="text-secondary">{{ resolution_rate }}%</h2>
+                        <p class="card-title text-muted mb-0">Resolution Rate</p>
+                    </div>
+                    <i class="fas fa-percentage text-secondary"></i>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Charts and Analytics -->
+<div class="row g-4 mb-4">
+    <!-- Monthly Disputes Chart -->
+    <div class="col-lg-8">
+        <div class="card chart-card">
+            <div class="card-header">
+                <h5 class="mb-0">
+                    <i class="fas fa-chart-line me-2"></i>Monthly Dispute Trends
+                </h5>
+            </div>
+            <div class="card-body">
+                <div class="chart-container">
+                    <canvas id="monthlyDisputesChart"></canvas>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Resolution Breakdown -->
+    <div class="col-lg-4">
+        <div class="card chart-card">
+            <div class="card-header">
+                <h5 class="mb-0">
+                    <i class="fas fa-chart-pie me-2"></i>Resolution Breakdown
+                </h5>
+            </div>
+            <div class="card-body">
+                <div class="chart-container">
+                    <canvas id="resolutionChart"></canvas>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Additional Statistics -->
+<div class="row g-4 mb-4">
+    <!-- Performance Metrics -->
+    <div class="col-lg-6">
+        <div class="card">
+            <div class="card-header">
+                <h5 class="mb-0">
+                    <i class="fas fa-clock me-2"></i>Performance Metrics
+                </h5>
+            </div>
+            <div class="card-body">
+                <div class="row">
+                    <div class="col-6">
+                        <div class="text-center p-3">
+                            <div class="text-primary" style="font-size: 2rem;">
+                                <i class="fas fa-clock"></i>
+                            </div>
+                            <h4 class="mt-2 mb-1">{{ avg_resolution_hours }}h</h4>
+                            <small class="text-muted">Avg Resolution Time</small>
+                        </div>
+                    </div>
+                    <div class="col-6">
+                        <div class="text-center p-3">
+                            <div class="text-success" style="font-size: 2rem;">
+                                <i class="fas fa-calendar-week"></i>
+                            </div>
+                            <h4 class="mt-2 mb-1">{{ recent_disputes }}</h4>
+                            <small class="text-muted">Last 30 Days</small>
+                        </div>
+                    </div>
+                </div>
+                
+                {% if total_disputes > 0 %}
+                <hr>
+                <div class="row">
+                    <div class="col-12">
+                        <h6 class="text-muted mb-3">Resolution Distribution</h6>
+                        <div class="mb-2">
+                            <div class="d-flex justify-content-between">
+                                <small>Refunded to Buyer</small>
+                                <small>{{ refunded_disputes }} ({% widthratio refunded_disputes total_disputes 100 %}%)</small>
+                            </div>
+                            <div class="progress" style="height: 6px;">
+                                <div class="progress-bar bg-info" style="width: {% widthratio refunded_disputes total_disputes 100 %}%"></div>
+                            </div>
+                        </div>
+                        <div class="mb-2">
+                            <div class="d-flex justify-content-between">
+                                <small>Released to Seller</small>
+                                <small>{{ released_disputes }} ({% widthratio released_disputes total_disputes 100 %}%)</small>
+                            </div>
+                            <div class="progress" style="height: 6px;">
+                                <div class="progress-bar bg-purple" style="width: {% widthratio released_disputes total_disputes 100 %}%"></div>
+                            </div>
+                        </div>
+                        <div>
+                            <div class="d-flex justify-content-between">
+                                <small>Open/Pending</small>
+                                <small>{{ open_disputes }} ({% widthratio open_disputes total_disputes 100 %}%)</small>
+                            </div>
+                            <div class="progress" style="height: 6px;">
+                                <div class="progress-bar bg-warning" style="width: {% widthratio open_disputes total_disputes 100 %}%"></div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+    
+    <!-- Top Dispute Reasons -->
+    <div class="col-lg-6">
+        <div class="card">
+            <div class="card-header">
+                <h5 class="mb-0">
+                    <i class="fas fa-list me-2"></i>Top Dispute Reasons
+                </h5>
+            </div>
+            <div class="card-body">
+                {% if dispute_reasons %}
+                    {% for reason in dispute_reasons %}
+                    <div class="d-flex justify-content-between align-items-center mb-3">
+                        <div class="flex-grow-1">
+                            <div class="fw-semibold">{{ reason.dispute_reason|truncatechars:30 }}</div>
+                            <div class="progress mt-1" style="height: 4px;">
+                                <div class="progress-bar bg-primary" 
+                                     style="width: {% widthratio reason.count dispute_reasons.0.count 100 %}%"></div>
+                            </div>
+                        </div>
+                        <div class="ms-3">
+                            <span class="badge bg-primary">{{ reason.count }}</span>
+                        </div>
+                    </div>
+                    {% endfor %}
+                {% else %}
+                    <div class="text-center py-3">
+                        <i class="fas fa-list opacity-50" style="font-size: 2rem;"></i>
+                        <p class="text-muted mt-2">No dispute reasons data available</p>
+                    </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Quick Actions -->
+<div class="row">
+    <div class="col-12">
+        <div class="card">
+            <div class="card-body">
+                <div class="d-flex justify-content-between align-items-center">
+                    <div>
+                        <h5 class="mb-1">Need to take action?</h5>
+                        <p class="text-muted mb-0">Manage disputes and review pending cases</p>
+                    </div>
+                    <div class="d-flex gap-2">
+                        <a href="{% url 'admin_panel:disputes_management' %}?status=open" class="btn btn-warning">
+                            <i class="fas fa-exclamation-triangle me-2"></i>View Open Disputes
+                        </a>
+                        <a href="{% url 'admin_panel:disputes_management' %}" class="btn btn-primary">
+                            <i class="fas fa-gavel me-2"></i>All Disputes
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    // Monthly Disputes Chart
+    const monthlyCtx = document.getElementById('monthlyDisputesChart').getContext('2d');
+    const monthlyData = {{ monthly_data|safe }};
+    
+    new Chart(monthlyCtx, {
+        type: 'line',
+        data: {
+            labels: monthlyData.map(item => item.month),
+            datasets: [{
+                label: 'Disputes Created',
+                data: monthlyData.map(item => item.created),
+                borderColor: '#ef4444',
+                backgroundColor: 'rgba(239, 68, 68, 0.1)',
+                tension: 0.3,
+                fill: true
+            }, {
+                label: 'Disputes Resolved',
+                data: monthlyData.map(item => item.resolved),
+                borderColor: '#22c55e',
+                backgroundColor: 'rgba(34, 197, 94, 0.1)',
+                tension: 0.3,
+                fill: true
+            }]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: {
+                legend: {
+                    position: 'top',
+                },
+                title: {
+                    display: false
+                }
+            },
+            scales: {
+                y: {
+                    beginAtZero: true,
+                    ticks: {
+                        stepSize: 1
+                    }
+                }
+            }
+        }
+    });
+    
+    // Resolution Breakdown Chart
+    const resolutionCtx = document.getElementById('resolutionChart').getContext('2d');
+    
+    new Chart(resolutionCtx, {
+        type: 'doughnut',
+        data: {
+            labels: ['Refunded', 'Released', 'Open'],
+            datasets: [{
+                data: [{{ refunded_disputes }}, {{ released_disputes }}, {{ open_disputes }}],
+                backgroundColor: [
+                    '#3b82f6',
+                    '#8b5cf6',
+                    '#f59e0b'
+                ],
+                borderWidth: 2,
+                borderColor: '#fff'
+            }]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: {
+                legend: {
+                    position: 'bottom',
+                },
+                title: {
+                    display: false
+                }
+            }
+        }
+    });
+});
+</script>
+
+<style>
+.text-purple {
+    color: #8b5cf6 !important;
+}
+
+.bg-purple {
+    background-color: #8b5cf6 !important;
+}
+
+.progress-bar.bg-purple {
+    background-color: #8b5cf6 !important;
+}
+</style>
+{% endblock %}
