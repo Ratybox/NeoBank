@@ -92,8 +92,11 @@ export default function AdminDashboard() {
         activeUsers: usersList.filter((u: User) => u.is_active).length,
         systemHealth: 98.5,
       });
-    } catch (error) {
+    } catch (error: any) {
       console.error('Error fetching data:', error);
+      if (error.response?.status === 429) {
+        console.warn('Trop de requêtes. Veuillez patienter quelques instants.');
+      }
     } finally {
       setIsLoading(false);
     }

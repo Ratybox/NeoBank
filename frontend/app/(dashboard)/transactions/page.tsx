@@ -40,8 +40,12 @@ export default function TransactionsPage() {
     try {
       const response = await transactionsAPI.getAll();
       setTransactions(response.data.results || response.data || []);
-    } catch (error) {
+    } catch (error: any) {
       console.error('Error fetching transactions:', error);
+      if (error.response?.status === 429) {
+        // Rate limit - afficher un message à l'utilisateur
+        console.warn('Trop de requêtes. Veuillez patienter quelques instants.');
+      }
     } finally {
       setIsLoading(false);
     }

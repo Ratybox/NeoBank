@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect } from 'react';
+import { useEffect, useState } from 'react';
 import { useRouter, usePathname } from 'next/navigation';
 import { motion, AnimatePresence } from 'framer-motion';
 import { useAuthStore } from '@/store/authStore';
@@ -17,6 +17,11 @@ export default function DashboardLayout({
   const pathname = usePathname();
   const { isAuthenticated } = useAuthStore();
   const { sidebarOpen } = useUIStore();
+  const [mounted, setMounted] = useState(false);
+
+  useEffect(() => {
+    setMounted(true);
+  }, []);
 
   useEffect(() => {
     if (!isAuthenticated && pathname !== '/login' && pathname !== '/register') {
@@ -32,6 +37,9 @@ export default function DashboardLayout({
     return null;
   }
 
+  // Prévenir l'hydratation mismatch en utilisant une valeur par défaut côté serveur
+  const sidebarMargin = mounted ? (sidebarOpen ? '280px' : '80px') : '280px';
+
   return (
     <div className="flex min-h-screen bg-mesh">
       {/* Noise Overlay */}
@@ -41,9 +49,10 @@ export default function DashboardLayout({
       
       <motion.div 
         className="flex-1 flex flex-col min-h-screen transition-all duration-300" 
-        animate={{ 
+        style={{ marginLeft: sidebarMargin }}
+        animate={mounted ? { 
           marginLeft: sidebarOpen ? '280px' : '80px' 
-        }}
+        } : {}}
         transition={{ duration: 0.3, ease: [0.4, 0, 0.2, 1] }}
       >
         <Header />

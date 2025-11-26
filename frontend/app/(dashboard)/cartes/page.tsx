@@ -33,8 +33,11 @@ export default function CartesPage() {
     try {
       const response = await cartesAPI.getAll();
       setCartes(response.data.results || response.data || []);
-    } catch (error) {
+    } catch (error: any) {
       console.error('Error fetching cartes:', error);
+      if (error.response?.status === 429) {
+        console.warn('Trop de requêtes. Veuillez patienter quelques instants.');
+      }
     } finally {
       setIsLoading(false);
     }

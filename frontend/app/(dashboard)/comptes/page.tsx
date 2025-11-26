@@ -30,8 +30,12 @@ export default function ComptesPage() {
     try {
       const response = await comptesAPI.getAll();
       setComptes(response.data.results || response.data || []);
-    } catch (error) {
+    } catch (error: any) {
       console.error('Error fetching comptes:', error);
+      if (error.response?.status === 429) {
+        // Rate limit - afficher un message à l'utilisateur
+        console.warn('Trop de requêtes. Veuillez patienter quelques instants.');
+      }
     } finally {
       setIsLoading(false);
     }

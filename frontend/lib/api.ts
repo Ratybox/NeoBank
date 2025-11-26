@@ -23,13 +23,61 @@ api.interceptors.request.use(
   }
 );
 
-// Intercepteur pour gérer les erreurs 401 (token expiré)
+// Fonction pour retry avec backoff exponentiel
+const retryRequest = async (
+  config: { url?: string; method?: string; [key: string]: unknown },
+  retries = 3,
+  delay = 1000
+): Promise<unknown> => {
+  try {
+    return await api(config);
+  } catch (error: unknown) {
+    const axiosError = error as { response?: { status?: number } };
+    if (axiosError.response?.status === 429 && retries > 0) {
+      // Rate limit - attendre avec backoff exponentiel
+      const waitTime = delay * Math.pow(2, 3 - retries);
+      await new Promise(resolve => setTimeout(resolve, waitTime));
+      return retryRequest(config, retries - 1, delay);
+    }
+    throw error;
+  }
+};
+
+// Intercepteur pour gérer les erreurs 401 (token expiré) et 429 (rate limit)
 api.interceptors.response.use(
   (response) => response,
-  async (error) => {
-    const originalRequest = error.config;
+  async (error: unknown) => {
+    const axiosError = error as { 
+      response?: { status?: number };
+      config?: { 
+        url?: string; 
+        method?: string; 
+        headers?: Record<string, string>; 
+        _retry?: boolean;
+        [key: string]: unknown;
+      };
+    };
+    const originalRequest = axiosError.config;
 
-    if (error.response?.status === 401 && !originalRequest._retry) {
+    if (!originalRequest) {
+      return Promise.reject(error);
+    }
+
+    // Gestion du rate limiting (429)
+    if (axiosError.response?.status === 429 && !originalRequest._retry) {
+      originalRequest._retry = true;
+      
+      // Retry avec backoff exponentiel
+      try {
+        return await retryRequest(originalRequest);
+      } catch (retryError) {
+        console.error('Rate limit exceeded after retries');
+        return Promise.reject(retryError);
+      }
+    }
+
+    // Gestion du token expiré (401)
+    if (axiosError.response?.status === 401 && !originalRequest._retry) {
       originalRequest._retry = true;
 
       try {
@@ -39,10 +87,12 @@ api.interceptors.response.use(
             refresh: refreshToken,
           });
 
-          const { access } = response.data;
+          const { access } = response.data as { access: string };
           localStorage.setItem('access_token', access);
 
-          originalRequest.headers.Authorization = `Bearer ${access}`;
+          if (originalRequest.headers) {
+            originalRequest.headers.Authorization = `Bearer ${access}`;
+          }
           return api(originalRequest);
         }
       } catch (refreshError) {

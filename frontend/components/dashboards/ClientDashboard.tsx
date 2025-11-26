@@ -73,8 +73,11 @@ export default function ClientDashboard() {
         0
       );
       setTotalBalance(total);
-    } catch (error) {
+    } catch (error: any) {
       console.error('Error fetching data:', error);
+      if (error.response?.status === 429) {
+        console.warn('Trop de requêtes. Veuillez patienter quelques instants.');
+      }
     } finally {
       setIsLoading(false);
     }
